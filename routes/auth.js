@@ -2,7 +2,10 @@ import express from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import dotenv from "dotenv"; 
 
+dotenv.config(); 
+ 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -27,7 +30,7 @@ router.post("/login", async (req, res) => {
         const isValid = await bcrypt.compare(password, user.password)
         if(!isValid) return res.status(400).json({error: "Mot de passe incorrect"});
 
-        const token = jwt.sign({userid: user._id, role : user.role}, JWT_SECRET, {
+        const token = jwt.sign({userId: user._id, role : user.role}, process.env.JWT_SECRET, {
             expiresIn:"1d"
         });
         res.json({token, user: {id: user._id, name: user.name, role: user.role}})
